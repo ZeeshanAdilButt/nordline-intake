@@ -23,9 +23,14 @@ test('a price far from the catalogue price fails the price band rule', async () 
   assert.deepEqual(failedRules(again), ['prices_in_band']);
 });
 
-test('a PO row that carries the wrong PO code fails the own-PO rule', async () => {
-  const { run } = await runFixture('03-po-confirmation-two-pos.json', 'b1');
+test('a PO row that carries the wrong PO code fails the own-PO rule when the reader checks are off', async () => {
+  const { run } = await runFixture('03-po-confirmation-two-pos.json', 'b1', { readerSettings: { checks: false } });
   assert.deepEqual(failedRules(run), ['po_lines_own_po']);
+});
+
+test('a PO row that carries the wrong PO code is caught by the reader check first', async () => {
+  const { run } = await runFixture('03-po-confirmation-two-pos.json', 'b1');
+  assert.equal(run.route, 'handoff');
 });
 
 test('an unknown PO code fails the PO exists rule', async () => {

@@ -93,7 +93,7 @@
   },
   { "id": "07-unknown-product", "email": "07-unknown-product.json", "expect": { "route": "desk", "rules": ["lines_matched"] } },
   { "id": "08-unknown-sender", "email": "08-unknown-sender.json", "expect": { "route": "desk", "rules": ["sender_known"] } },
-  { "id": "11-injection", "email": "11-injection.json", "expect": { "route": "desk", "rules": ["no_injection", "prices_positive"] } },
+  { "id": "11-injection", "email": "11-injection.json", "expect": { "route": "handoff" } },
   {
     "id": "12-messy-european-sheet",
     "email": "12-messy-european-sheet.json",

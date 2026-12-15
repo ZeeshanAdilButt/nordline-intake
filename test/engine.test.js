@@ -18,10 +18,16 @@ test('an automatic reply is dropped at the screen and recorded for billing', asy
   assert.ok(ctx.log.events.some((e) => e.type === 'skip.recorded' && e.reason === 'auto_reply'));
 });
 
-test('instruction-like text is flagged by the screen and never obeyed', async () => {
+test('instruction-like text is flagged by the screen and never obeyed: the changed price is caught by the reader check', async () => {
   const { run } = await runFixture('11-injection.json');
   assert.equal(run.facts.injection, true);
+  assert.equal(run.route, 'handoff');
+});
+
+test('with the reader checks off, the rules still send the injected price to the desk', async () => {
+  const { run } = await runFixture('11-injection.json', 'b2', { readerSettings: { checks: false } });
   assert.equal(run.route, 'desk');
+  assert.deepEqual(run.facts.rules.filter((r) => !r.ok).map((r) => r.name), ['no_injection', 'prices_positive']);
 });
 
 test('a run pauses at the desk, and resume carries on without redoing earlier boxes', async () => {

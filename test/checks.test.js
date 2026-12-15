@@ -7,7 +7,7 @@ const text = 'ORDER\nPO: A-1\ncode | description | qty | unit_price | line_total
 const line = (quote, over = {}) => ({ quote, code: 'X', description: 'd', quantity: 2, unitPrice: 1.5, lineTotal: 3, ...over });
 const good = () => ({
   customerPo: 'A-1', deliveryDate: null, total: 7,
-  lines: [line('X | Thing | 2 | 1.50 | 3.00'), line('Y | Other | 1 | 4.00 | 4.00', { quantity: 1, unitPrice: 4, lineTotal: 4 })],
+  lines: [line('X | Thing | 2 | 1.50 | 3.00'), line('Y | Other | 1 | 4.00 | 4.00', { code: 'Y', quantity: 1, unitPrice: 4, lineTotal: 4 })],
 });
 
 test('a correct answer has no problems', () => {
@@ -70,4 +70,27 @@ test('numbers parse in the declared format only', () => {
   assert.equal(parseNumber('1,234.56', 'point'), 1234.56);
   assert.equal(parseNumber('1.234,56', 'point'), null);
   assert.equal(parseNumber('12,50', 'comma'), 12.5);
+});
+
+test('a changed quantity with recalculated totals is caught against the quoted row', () => {
+  const answer = good();
+  answer.lines[0] = line('X | Thing | 2 | 1.50 | 3.00', { quantity: 20, lineTotal: 30 });
+  answer.total = 34;
+  const problems = checkRead({ text, answer });
+  assert.equal(problems[0], 'Row 1: your quantity 20 does not match the number 2 in the row you quoted.');
+});
+
+test('a changed unit price or code is caught against the quoted row', () => {
+  const answer = good();
+  answer.lines[1] = line('Y | Other | 1 | 4.00 | 4.00', { code: 'Z', quantity: 1, unitPrice: 0, lineTotal: 0 });
+  answer.total = 3;
+  const problems = checkRead({ text, answer });
+  assert.ok(problems.some((p) => p.includes('Row 2: your code Z does not match the code Y')));
+  assert.ok(problems.some((p) => p.includes('Row 2: your unitPrice 0 does not match the number 4')));
+});
+
+test('row values are compared in the document format', () => {
+  const euro = 'INVOICE\ndescription | qty | unit_price | line_total\nA | 4 | 1.234,50 | 4.938,00';
+  const answer = { total: null, lines: [{ quote: 'A | 4 | 1.234,50 | 4.938,00', description: 'A', quantity: 4, unitPrice: 1234.5, lineTotal: 4938 }] };
+  assert.deepEqual(checkRead({ text: euro, format: 'comma', answer }), []);
 });
