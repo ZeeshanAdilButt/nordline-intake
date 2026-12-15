@@ -40,6 +40,7 @@ export function createContext(options = {}) {
   const clock = createClock(config.clock.start);
   const erp = createErp(loadStored(dataDir, 'erp.json', () => seedErp(readJson(join(root, 'fixtures', 'erp-seed.json')))), { config: config.erp, clock });
   const reviewFile = loadStored(dataDir, 'review.json', () => ({ items: [], counters: {} }));
+  const spent = loadStored(dataDir, 'budget.json', () => ({ days: {} }));
   const runs = new Map();
 
   const ctx = {
@@ -49,7 +50,7 @@ export function createContext(options = {}) {
     model: options.model || createStandin(config),
     prompts: createPrompts(root),
     review: createReview(reviewFile.items),
-    budget: createBudget(config.budget, clock),
+    budget: createBudget(config.budget, clock, spent.days),
     log: createLog({ file: dataDir && join(dataDir, 'runs.jsonl'), clock, maskText: config.log.maskEmailText }),
     // Pauses do not really wait. They move the fixed clock forward so demos stay fast.
     sleep: async (ms) => clock.advance(ms),
@@ -71,6 +72,7 @@ export function createContext(options = {}) {
       if (!dataDir) return;
       writeJson(join(dataDir, 'erp.json'), erp.data);
       writeJson(join(dataDir, 'review.json'), reviewFile);
+      writeJson(join(dataDir, 'budget.json'), { days: ctx.budget.snapshot() });
     },
   };
   return ctx;
