@@ -1,10 +1,16 @@
 // The publish box (action). It writes one record to the ERP with the key
-// messageId + ":" + recordType. The same key is used on every try, so a retry after a lost
+// a hash of [messageId, recordType]. The same key is used on every try, so a retry after a lost
 // answer cannot make a second record. Three client functions are here:
 //   publishOnce       the safe way, with the key
 //   publishNaive      no key, to show two deals for one order
 //   publishByReference the fallback when keys are off: look first, then create
+import { createHash } from 'node:crypto';
 import { ErpTimeout } from '../erp.js';
+
+// The key is a hash of an unambiguous encoding: the message id is kept exactly as given
+// (it is opaque), and a JSON array cannot be confused with a different pair.
+export const idempotencyKey = (messageId, recordType) =>
+  createHash('sha256').update(JSON.stringify([messageId, recordType])).digest('hex');
 
 // Turns the working record into what the ERP stores. One builder per record type.
 export const erpRecords = {
@@ -70,19 +76,19 @@ export async function publishByReference(erp, record) {
 
 export async function publish(ctx, run, name, box) {
   const record = { ...erpRecords[run.record.recordType](run), source: { messageId: run.messageId } };
-  const key = `${run.facts.keyPart}:${record.recordType}`;
+  const key = idempotencyKey(run.messageId, record.recordType);
   const { maxTries, pauseMs } = ctx.config.publish;
   let result;
   if (run.options.naive) result = await publishNaive(ctx.erp, record, maxTries, ctx.sleep, pauseMs);
   else if (ctx.config.erp.keys) result = await publishOnce(ctx.erp, key, record, maxTries, ctx.sleep, pauseMs);
   else result = await publishByReference(ctx.erp, record);
-  run.publishResult = result;
+  run.publishResult = { ...result, key };
   if (result.status !== 'published') {
     run.facts.handoff = { box: 'publish', reason: result.status, problems: [`The ERP write did not finish: ${result.reason || result.status}.`] };
     return { outcome: 'failed', note: `${result.status}, a person must check the ERP` };
   }
   run.route = 'published';
-  const keyNote = run.options.naive || !ctx.config.erp.keys ? 'no key' : `key ${key}`;
+  const keyNote = run.options.naive || !ctx.config.erp.keys ? 'no key' : `key ${key.slice(0, 12)}...`;
   const dup = result.alreadyExisted ? ' (already existed, no second record)' : '';
   return { outcome: 'published', note: `record ${result.recordId}${dup}, ${keyNote}, tries ${result.tries}` };
 }

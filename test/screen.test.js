@@ -15,9 +15,9 @@ test('ordinary wording is not flagged', () => {
   assert.equal(looksLikeInjection('Please send 40 anchor bolts, delivery on Friday'), false);
 });
 
-test('the idempotency key part comes from the message id', async () => {
+test('the screen keeps the message id as given', async () => {
   const { run } = await runFixture('01-clean-order.json');
-  assert.equal(run.facts.keyPart, 'msg-0001@brannan-electrical.example');
+  assert.equal(run.messageId, 'msg-0001@brannan-electrical.example');
 });
 
 test('a newsletter is routed to skip by the kind box', async () => {

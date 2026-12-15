@@ -17,7 +17,7 @@ export function createErp(data, { config, clock }) {
   const pending = new Set();
   const chaosDone = new Set();
   const callTimes = [];
-  const messageOf = (key, record) => (key ? key.split(':')[0] : record.source?.messageId || '');
+  const messageOf = (key, record) => record.source?.messageId || key || '';
   const chaosApplies = (kind, messageId, percent) => percent > 0 && !chaosDone.has(`${kind}:${messageId}`) && hashInt(`${kind}:${messageId}`) % 100 < percent;
 
   function rateLimited() {

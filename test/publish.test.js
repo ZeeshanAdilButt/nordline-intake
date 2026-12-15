@@ -61,3 +61,17 @@ test('the same message id sent twice makes one record; a new message id for the 
   await processEmail(ctx, email('10-same-order-new-email.json'), { bundle: 'b2' });
   assert.equal(ctx.erp.records.length, 2);
 });
+
+test('two message ids that differ only in case, space or brackets get different keys', async () => {
+  const { idempotencyKey } = await import('../src/boxes/publish.js');
+  const keys = new Set(['<A@x>', 'a@x', ' a@x', 'A@X'].map((id) => idempotencyKey(id, 'order')));
+  assert.equal(keys.size, 4);
+  assert.notEqual(idempotencyKey('a', 'b:c'), idempotencyKey('a:b', 'c'));
+});
+
+test('the message id is kept as given on the run', async () => {
+  const mail = { ...email('01-clean-order.json'), messageId: '<Msg-1@X>' };
+  const run = await processEmail(createContext(), mail, { bundle: 'b2' });
+  assert.equal(run.messageId, '<Msg-1@X>');
+  assert.equal(run.publishResult.key.length, 64);
+});
