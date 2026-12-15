@@ -1,16 +1,18 @@
 // The harness wraps every model box. For each try it: checks the input, calls the model
-// with a timeout, charges the budget, checks the output against its schema, then runs the
+// with a timeout (and an abort signal), charges the budget, checks the output against its schema, then runs the
 // business checks. If a try fails it tries again, sending the problems back as feedback.
 // It stops after settings.tries tries and says so. It never guesses a value.
 import { validate } from './contracts.js';
 import { BudgetError } from './budget.js';
 
-function withTimeout(promise, ms) {
+// The model call gets an AbortSignal, so a real request can be cancelled when time runs out.
+function withTimeout(start, ms) {
+  const controller = new AbortController();
   let timer;
   const timeout = new Promise((_, reject) => {
-    timer = setTimeout(() => reject(new Error(`timed out after ${ms} ms`)), ms);
+    timer = setTimeout(() => { controller.abort(); reject(new Error(`timed out after ${ms} ms`)); }, ms);
   });
-  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+  return Promise.race([start(controller.signal), timeout]).finally(() => clearTimeout(timer));
 }
 
 // spec: { name, settings, prompt, input, inputSchema, outputSchema, extraChecks }
@@ -25,10 +27,21 @@ export async function callModelBox(ctx, run, spec) {
   for (let attempt = 1; attempt <= settings.tries; attempt++) {
     let response;
     try {
-      response = await withTimeout(ctx.model.complete({ box: name, prompt, input, feedback, attempt }), settings.timeoutMs);
+      response = await withTimeout((signal) => ctx.model.complete({ box: name, prompt, input, feedback, attempt, signal }), settings.timeoutMs);
     } catch (error) {
+      // A call that failed or timed out may still have been billed. We cannot know, so it is
+      // recorded as unknown and counted at its maximum before we try again.
       const problems = [`The model call failed: ${error.message}.`];
-      tries.push({ attempt, ok: false, problems, cost: 0 });
+      const worst = ctx.config.budget.unknownCallCost;
+      tries.push({ attempt, ok: false, problems, cost: null, costUnknown: true });
+      run.cost += worst;
+      run.boxes[name] = { attempts: attempt, cost: (run.boxes[name]?.cost || 0) + worst, model: true };
+      try {
+        ctx.budget.charge(run.id, worst);
+      } catch (budgetError) {
+        if (!(budgetError instanceof BudgetError)) throw budgetError;
+        return { ok: false, reason: 'over_budget', attempts: attempt, tries, problems: [budgetError.message] };
+      }
       continue;
     }
     run.cost += response.cost;

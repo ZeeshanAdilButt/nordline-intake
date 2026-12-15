@@ -1,30 +1,63 @@
 {
-  "clock": { "start": "2026-03-02T09:00:00.000Z" },
-  "budget": { "perRun": 1, "perDay": 40 },
+  "clock": {
+    "start": "2026-03-02T09:00:00.000Z"
+  },
+  "budget": {
+    "perRun": 1,
+    "perDay": 40,
+    "unknownCallCost": 0.1
+  },
   "review": {
     "invoiceLimit": 50000,
     "priceBand": 0.3,
     "deliveryMaxDays": 120,
     "invoiceMaxAgeDays": 120
   },
-  "match": { "floor": 0.34, "closeMargin": 0.25, "minScore": 0.5, "maxCandidates": 5 },
-  "tiebreak": { "margin": 0.1 },
+  "match": {
+    "floor": 0.34,
+    "closeMargin": 0.25,
+    "minScore": 0.5,
+    "maxCandidates": 5
+  },
+  "tiebreak": {
+    "margin": 0.1
+  },
   "erp": {
     "keys": true,
     "keyRetentionDays": 7,
     "callbackSecret": "nordline-demo-shared-secret",
-    "chaos": { "lostAnswerPercent": 0, "inProgressOncePercent": 0, "rateLimitPerMinute": 0 }
+    "chaos": {
+      "lostAnswerPercent": 0,
+      "inProgressOncePercent": 0,
+      "rateLimitPerMinute": 0
+    }
   },
-  "publish": { "maxTries": 3, "pauseMs": 2000 },
-  "log": { "maskEmailText": false },
-  "model": { "pretendDollarsPer1000Chars": 0.01 },
+  "publish": {
+    "maxTries": 3,
+    "pauseMs": 2000
+  },
+  "log": {
+    "maskEmailText": false
+  },
+  "model": {
+    "pretendDollarsPer1000Chars": 0.01
+  },
   "canary": {
     "minRunsPerBundle": 30,
     "plan": {
-      "safety": { "maxHandoffRate": 0.3, "maxCostRatio": 2.5 },
+      "safety": {
+        "maxHandoffRate": 0.3,
+        "maxCostRatio": 2.5
+      },
       "minCanaryRuns": 30,
-      "rollBackIf": { "successRateDropOver": 0.05, "costRatioOver": 1.3 },
-      "promoteIf": { "successRateDropUnder": 0.02, "costRatioUnder": 1.1 }
+      "rollBackIf": {
+        "successRateDropOver": 0.05,
+        "costRatioOver": 1.3
+      },
+      "promoteIf": {
+        "successRateDropUnder": 0.02,
+        "costRatioUnder": 1.1
+      }
     }
   }
 }

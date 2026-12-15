@@ -65,3 +65,22 @@ test('a run over its budget stops at once', async () => {
   assert.equal(result.reason, 'over_budget');
   assert.equal(result.attempts, 2);
 });
+
+test('a timed-out call is aborted, its cost is unknown, and it counts against the budget at its maximum', async () => {
+  let aborted = false;
+  const slow = {
+    async complete({ signal }) {
+      signal.addEventListener('abort', () => { aborted = true; });
+      await new Promise((r) => setTimeout(r, 60));
+      return { output: { n: 9 }, cost: 0.01 };
+    },
+  };
+  const ctx = createContext({ model: slow, config: { budget: { unknownCallCost: 0.3, perRun: 0.5 } } });
+  const run = newRun();
+  const result = await callModelBox(ctx, run, spec({ settings: { tries: 2, timeoutMs: 10, feedback: 'all' } }));
+  assert.equal(aborted, true);
+  assert.equal(result.tries[0].costUnknown, true);
+  assert.equal(result.tries[0].cost, null);
+  assert.equal(run.cost, 0.6);
+  assert.equal(result.reason, 'over_budget');
+});
