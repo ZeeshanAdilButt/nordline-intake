@@ -11,7 +11,7 @@ import { readJson } from './util.js';
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 // Returns { fields: { name: true/false }, route } for one finished run.
-function scoreRun(ctx, run, expect) {
+export function scoreRun(ctx, run, expect) {
   const fields = { route: run.route === expect.route };
   if (expect.record) {
     const made = ctx.erp.records[0] || {};
