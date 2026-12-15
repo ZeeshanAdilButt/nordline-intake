@@ -4,9 +4,12 @@
   "description": "A small teaching intake for Nordline Wholesale: emails in, checked records out, with a stand-in model.",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "test": "node --test",
     "demo": "node cli.js demo clean-order"
-  }
+  },
+  "license": "MIT"
 }
