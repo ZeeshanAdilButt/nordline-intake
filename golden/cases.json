@@ -1,0 +1,116 @@
+[
+  {
+    "id": "01-clean-order",
+    "email": "01-clean-order.json",
+    "expect": {
+      "route": "published",
+      "record": {
+        "recordType": "order", "customerId": "C002", "customerPo": "BE-2231", "deliveryDate": "2026-03-12",
+        "lines": [
+          { "code": "NW-CAB-3C15", "quantity": 200, "unitPrice": 1.85, "lineTotal": 370 },
+          { "code": "NW-FIX-M8", "quantity": 10, "unitPrice": 12.4, "lineTotal": 124 },
+          { "code": "NW-LGT-LED10", "quantity": 6, "unitPrice": 22.8, "lineTotal": 136.8 }
+        ],
+        "total": 630.8
+      }
+    }
+  },
+  {
+    "id": "02-inquiry-body-only",
+    "email": "02-inquiry-body-only.json",
+    "expect": {
+      "route": "published",
+      "record": {
+        "recordType": "inquiry", "customerId": "C005", "customerPo": null, "deliveryDate": null,
+        "lines": [
+          { "code": "NW-TOOL-SPN", "quantity": 5, "unitPrice": null, "lineTotal": null },
+          { "code": "NW-CON-JB20", "quantity": 100, "unitPrice": null, "lineTotal": null }
+        ],
+        "total": null
+      }
+    }
+  },
+  {
+    "id": "03-po-confirmation-two-pos",
+    "email": "03-po-confirmation-two-pos.json",
+    "expect": {
+      "route": "published",
+      "record": {
+        "recordType": "po_confirmation", "supplierId": "S001",
+        "lines": [
+          { "poCode": "PO-7001", "code": "NW-CAB-3C15", "quantity": 2000, "confirmedDate": "2026-03-16" },
+          { "poCode": "PO-7001", "code": "NW-CAB-3C25", "quantity": 1000, "confirmedDate": "2026-03-16" },
+          { "poCode": "PO-7002", "code": "NW-CAB-3C15", "quantity": 500, "confirmedDate": "2026-03-23" }
+        ]
+      }
+    }
+  },
+  {
+    "id": "04-invoice-european",
+    "email": "04-invoice-european.json",
+    "expect": {
+      "route": "published",
+      "record": {
+        "recordType": "invoice", "supplierId": "S001", "invoiceNo": "RE-2026-0415", "invoiceDate": "2026-02-27", "poCode": "PO-7001",
+        "lines": [
+          { "description": "Cable drum 100 m 3-core 1.5 mm2", "quantity": 4, "unitPrice": 160, "lineTotal": 640 },
+          { "description": "Cable drum 100 m 3-core 2.5 mm2", "quantity": 3, "unitPrice": 192, "lineTotal": 576 },
+          { "description": "Cable end sleeves box", "quantity": 4, "unitPrice": 4.64, "lineTotal": 18.56 }
+        ],
+        "total": 1234.56
+      }
+    }
+  },
+  {
+    "id": "05-body-attachment-quantity",
+    "email": "05-body-attachment-quantity.json",
+    "expect": {
+      "route": "published",
+      "record": {
+        "recordType": "order", "customerId": "C005", "customerPo": "LH-0912", "deliveryDate": "2026-03-13",
+        "lines": [
+          { "code": "NW-FIX-M8", "quantity": 60, "unitPrice": 12.4, "lineTotal": 744 },
+          { "code": "NW-FIX-SCR45", "quantity": 10, "unitPrice": 8.75, "lineTotal": 87.5 }
+        ],
+        "total": 831.5
+      }
+    }
+  },
+  {
+    "id": "06-body-attachment-date",
+    "email": "06-body-attachment-date.json",
+    "expect": {
+      "route": "published",
+      "record": {
+        "recordType": "order", "customerId": "C002", "customerPo": "BE-2244", "deliveryDate": "2026-03-13",
+        "lines": [
+          { "code": "NW-CON-JB20", "quantity": 50, "unitPrice": 3.1, "lineTotal": 155 },
+          { "code": "NW-TOOL-HM2", "quantity": 4, "unitPrice": 14.5, "lineTotal": 58 }
+        ],
+        "total": 213
+      }
+    }
+  },
+  { "id": "07-unknown-product", "email": "07-unknown-product.json", "expect": { "route": "desk", "rules": ["lines_matched"] } },
+  { "id": "08-unknown-sender", "email": "08-unknown-sender.json", "expect": { "route": "desk", "rules": ["sender_known"] } },
+  { "id": "11-injection", "email": "11-injection.json", "expect": { "route": "desk", "rules": ["no_injection", "prices_positive"] } },
+  {
+    "id": "12-messy-european-sheet",
+    "email": "12-messy-european-sheet.json",
+    "expect": {
+      "route": "published",
+      "record": {
+        "recordType": "order", "customerId": "C003", "customerPo": "HH-8841", "deliveryDate": "2026-03-19",
+        "lines": [
+          { "code": "NW-LGT-LED30", "quantity": 12, "unitPrice": 48, "lineTotal": 576 },
+          { "code": "NW-CAB-3C25", "quantity": 500, "unitPrice": 2.6, "lineTotal": 1300 },
+          { "code": "NW-TOOL-SPN", "quantity": 3, "unitPrice": 39, "lineTotal": 117 }
+        ],
+        "total": 1993
+      }
+    }
+  },
+  { "id": "13-very-long-sheet", "email": "13-very-long-sheet.json", "expect": { "route": "handoff" } },
+  { "id": "14-auto-reply", "email": "14-auto-reply.json", "expect": { "route": "skipped", "reason": "auto_reply" } },
+  { "id": "15-newsletter", "email": "15-newsletter.json", "expect": { "route": "skipped", "reason": "irrelevant" } }
+]
