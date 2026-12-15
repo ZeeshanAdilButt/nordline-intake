@@ -1,0 +1,14 @@
+{
+  "messageId": "msg-0007@vestlund-elektro.example",
+  "mailbox": "sales@nordline.example",
+  "from": "Erik Vestlund <erik@vestlund-elektro.example>",
+  "subject": "Order VE-1002",
+  "body": "Hello,\nOrder attached.\nPO: VE-1002\nDelivery date: 2026-03-18\nThanks,\nErik",
+  "attachments": [
+    {
+      "name": "order-VE-1002.txt",
+      "type": "text/plain",
+      "text": "ORDER\nPO: VE-1002\nDelivery date: 2026-03-18\ncode | description | qty | unit_price | line_total\nNW-TIT-999 | Titanium torque wrench three quarter inch | 2 | 120.00 | 240.00\nNW-FIX-M10 | Anchor bolt M10 box of 50 | 4 | 15.90 | 63.60\nTotal: 303.60"
+    }
+  ]
+}

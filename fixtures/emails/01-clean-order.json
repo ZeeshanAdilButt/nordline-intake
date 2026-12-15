@@ -1,0 +1,14 @@
+{
+  "messageId": "msg-0001@brannan-electrical.example",
+  "mailbox": "sales@nordline.example",
+  "from": "Mia Aldridge <mia@brannan-electrical.example>",
+  "subject": "Order BE-2231",
+  "body": "Hello,\nPlease find our order attached.\nPO: BE-2231\nDelivery date: 2026-03-12\nThanks,\nMia",
+  "attachments": [
+    {
+      "name": "order-BE-2231.txt",
+      "type": "text/plain",
+      "text": "ORDER\nPO: BE-2231\nDelivery date: 2026-03-12\ncode | description | qty | unit_price | line_total\nNW-CAB-3C15 | Cable 3-core 1.5 mm2 per metre | 200 | 1.85 | 370.00\nNW-FIX-M8 | Anchor bolt M8 box of 50 | 10 | 12.40 | 124.00\nNW-LGT-LED10 | LED floodlight 10 W | 6 | 22.80 | 136.80\nTotal: 630.80"
+    }
+  ]
+}

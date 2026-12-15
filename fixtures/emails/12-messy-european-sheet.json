@@ -1,0 +1,14 @@
+{
+  "messageId": "msg-0012@hartmann-haus.example",
+  "mailbox": "sales@nordline.example",
+  "from": "Greta Hartmann <greta@hartmann-haus.example>",
+  "subject": "Bestellung HH-8841",
+  "body": "Guten Tag,\nunsere Bestellung im Anhang.\nPO: HH-8841\nDelivery date: 2026-03-19\nViele Gruesse\nGreta",
+  "attachments": [
+    {
+      "name": "bestellung-HH-8841.txt",
+      "type": "text/plain",
+      "text": "ORDER\nPO: HH-8841\nDelivery date: 2026-03-19\ncode | description | qty | unit_price | line_total\nNW-LGT-LED30|LED floodlight 30 W | 12 |48,00|  576,00\n NW-CAB-3C25 |  Cable 3-core 2.5 mm2 per metre|500 | 2,60 | 1.300,00\nNW-TOOL-SPN | Spanner set 12 piece |3|39,00| 117,00\nTotal: 1.993,00"
+    }
+  ]
+}

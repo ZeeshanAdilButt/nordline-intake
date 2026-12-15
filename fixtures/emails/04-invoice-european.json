@@ -1,0 +1,14 @@
+{
+  "messageId": "msg-0004@kabelwerk-rhein.example",
+  "mailbox": "accounts@nordline.example",
+  "from": "Buchhaltung <accounts@kabelwerk-rhein.example>",
+  "subject": "Rechnung RE-2026-0415",
+  "body": "Guten Tag,\nanbei unsere Rechnung.\nMit freundlichen Gruessen",
+  "attachments": [
+    {
+      "name": "RE-2026-0415.txt",
+      "type": "text/plain",
+      "text": "INVOICE\nInvoice no: RE-2026-0415\nInvoice date: 2026-02-27\nPO: PO-7001\ndescription | qty | unit_price | line_total\nCable drum 100 m 3-core 1.5 mm2 | 4 | 160,00 | 640,00\nCable drum 100 m 3-core 2.5 mm2 | 3 | 192,00 | 576,00\nCable end sleeves box | 4 | 4,64 | 18,56\nTotal: 1.234,56"
+    }
+  ]
+}

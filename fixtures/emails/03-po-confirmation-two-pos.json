@@ -1,0 +1,14 @@
+{
+  "messageId": "msg-0003@kabelwerk-rhein.example",
+  "mailbox": "purchasing@nordline.example",
+  "from": "Sales desk <sales@kabelwerk-rhein.example>",
+  "subject": "Order confirmation for PO-7001 and PO-7002",
+  "body": "Hello,\nPlease find our confirmation for both purchase orders attached.\nBest regards,\nKabelwerk Rhein",
+  "attachments": [
+    {
+      "name": "confirmation.txt",
+      "type": "text/plain",
+      "text": "PO CONFIRMATION\npo | code | qty | confirmed\nPO-7001 | NW-CAB-3C15 | 2000 | 2026-03-16\nPO-7001 | NW-CAB-3C25 | 1000 | 2026-03-16\nPO-7002 | NW-CAB-3C15 | 500 | 2026-03-23"
+    }
+  ]
+}

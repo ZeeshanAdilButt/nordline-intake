@@ -1,0 +1,38 @@
+{
+  "customers": [
+    { "id": "C001", "name": "Fjellvik Bygg AS", "domain": "fjellvik-bygg.example", "vat": "NO912000011MVA", "numberFormat": "point" },
+    { "id": "C002", "name": "Brannan Electrical Ltd", "domain": "brannan-electrical.example", "vat": "GB200000012", "numberFormat": "point" },
+    { "id": "C003", "name": "Hartmann Haustechnik GmbH", "domain": "hartmann-haus.example", "vat": "DE300000013", "numberFormat": "comma" },
+    { "id": "C004", "name": "Kowal Instalacje Sp. z o.o.", "domain": "kowal-instalacje.example", "vat": "PL4000000014", "numberFormat": "comma" },
+    { "id": "C005", "name": "Lindqvist & Son Hardware", "domain": "lindqvist-hardware.example", "vat": "SE500000015", "numberFormat": "point" },
+    { "id": "C006", "name": "Vestlund Elektro AB", "domain": "vestlund-elektro.example", "vat": "SE600000016", "numberFormat": "point" },
+    { "id": "C007", "name": "Brekka Bygg AB", "domain": "brekka-bygg.example", "vat": "SE700000017", "numberFormat": "point" }
+  ],
+  "suppliers": [
+    { "id": "S001", "name": "Kabelwerk Rhein GmbH", "domain": "kabelwerk-rhein.example", "vat": "DE800000021", "numberFormat": "comma" },
+    { "id": "S002", "name": "Nordic Fixings Oy", "domain": "nordic-fixings.example", "vat": "FI900000022", "numberFormat": "point" },
+    { "id": "S003", "name": "Toolmakers Krakow Sp. z o.o.", "domain": "toolmakers-krakow.example", "vat": "PL1000000023", "numberFormat": "comma" }
+  ],
+  "catalogue": [
+    { "code": "NW-CAB-3C15", "description": "Cable 3-core 1.5 mm2 per metre", "price": 1.85 },
+    { "code": "NW-CAB-3C25", "description": "Cable 3-core 2.5 mm2 per metre", "price": 2.6 },
+    { "code": "NW-FIX-M8", "description": "Anchor bolt M8 box of 50", "price": 12.4 },
+    { "code": "NW-FIX-M10", "description": "Anchor bolt M10 box of 50", "price": 15.9 },
+    { "code": "NW-FIX-SCR45", "description": "Wood screw 4.5 mm box of 200", "price": 8.75 },
+    { "code": "NW-TOOL-HM2", "description": "Claw hammer 2 kg", "price": 14.5 },
+    { "code": "NW-TOOL-SPN", "description": "Spanner set 12 piece", "price": 39 },
+    { "code": "NW-LGT-LED10", "description": "LED floodlight 10 W", "price": 22.8 },
+    { "code": "NW-LGT-LED30", "description": "LED floodlight 30 W", "price": 48 },
+    { "code": "NW-CON-JB20", "description": "Junction box 20 mm grey", "price": 3.1 }
+  ],
+  "customerCodes": {
+    "C003": { "HH-KAB-15": "NW-CAB-3C15", "HH-KAB-25": "NW-CAB-3C25" },
+    "C002": { "BE-1015": "NW-CAB-3C15" }
+  },
+  "openPos": [
+    { "code": "PO-7001", "supplierId": "S001" },
+    { "code": "PO-7002", "supplierId": "S001" },
+    { "code": "PO-7010", "supplierId": "S002" },
+    { "code": "PO-7020", "supplierId": "S003" }
+  ]
+}

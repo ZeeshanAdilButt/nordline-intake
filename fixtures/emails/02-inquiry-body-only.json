@@ -1,0 +1,8 @@
+{
+  "messageId": "msg-0002@lindqvist-hardware.example",
+  "mailbox": "sales@nordline.example",
+  "from": "Tomas Lindqvist <tomas@lindqvist-hardware.example>",
+  "subject": "Price and stock for two items?",
+  "body": "Hi,\nCould you tell us your price and stock for these?\ncode | description | qty\nNW-TOOL-SPN | Spanner set 12 piece | 5\nNW-CON-JB20 | Junction box 20 mm grey | 100\nThanks,\nTomas",
+  "attachments": []
+}

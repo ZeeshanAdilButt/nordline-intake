@@ -1,0 +1,14 @@
+{
+  "messageId": "msg-0005@lindqvist-hardware.example",
+  "mailbox": "sales@nordline.example",
+  "from": "Tomas Lindqvist <tomas@lindqvist-hardware.example>",
+  "subject": "Order LH-0912",
+  "body": "Hi,\nWe need 40 x NW-FIX-M8 anchor bolts, as on the sheet.\nPO: LH-0912\nDelivery date: 2026-03-13\nThanks,\nTomas",
+  "attachments": [
+    {
+      "name": "order-LH-0912.txt",
+      "type": "text/plain",
+      "text": "ORDER\nPO: LH-0912\nDelivery date: 2026-03-13\ncode | description | qty | unit_price | line_total\nNW-FIX-M8 | Anchor bolt M8 box of 50 | 60 | 12.40 | 744.00\nNW-FIX-SCR45 | Wood screw 4.5 mm box of 200 | 10 | 8.75 | 87.50\nTotal: 831.50"
+    }
+  ]
+}

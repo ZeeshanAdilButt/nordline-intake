@@ -1,0 +1,69 @@
+{
+  "start": "screen",
+  "boxes": {
+    "screen": { "kind": "code", "impl": "screen" },
+    "kind": {
+      "kind": "route", "impl": "kind",
+      "settings": { "tries": 2, "timeoutMs": 2000, "prompt": "kind" },
+      "input": "emailIn", "output": "kindOut"
+    },
+    "who": { "kind": "code", "impl": "who" },
+    "read_order": {
+      "kind": "reader", "impl": "readOrder",
+      "settings": { "tries": 3, "timeoutMs": 2000, "prompt": "read_order", "feedback": "all" },
+      "input": "emailIn", "output": "orderRead"
+    },
+    "read_po": {
+      "kind": "reader", "impl": "readPo",
+      "settings": { "tries": 3, "timeoutMs": 2000, "prompt": "read_po", "feedback": "all" },
+      "input": "emailIn", "output": "poRead"
+    },
+    "read_invoice": {
+      "kind": "reader", "impl": "readInvoice",
+      "settings": { "tries": 3, "timeoutMs": 2000, "prompt": "read_invoice", "feedback": "all" },
+      "input": "emailIn", "output": "invoiceRead"
+    },
+    "match": { "kind": "code", "impl": "match" },
+    "tiebreak": {
+      "kind": "model", "impl": "tiebreak",
+      "settings": { "tries": 2, "timeoutMs": 2000, "prompt": "tiebreak" },
+      "input": "tiebreakIn", "output": "tiebreakOut"
+    },
+    "check": { "kind": "rules", "impl": "check" },
+    "desk": { "kind": "review", "impl": "desk" },
+    "handoff": { "kind": "review", "impl": "handoff" },
+    "publish": { "kind": "action", "impl": "publish" },
+    "skip": { "kind": "action", "impl": "skip" }
+  },
+  "edges": {
+    "screen.ok": "kind",
+    "screen.drop": "skip",
+    "kind.order": "who",
+    "kind.inquiry": "who",
+    "kind.po_confirmation": "who",
+    "kind.invoice": "who",
+    "kind.irrelevant": "skip",
+    "kind.failed": "handoff",
+    "who.order": "read_order",
+    "who.inquiry": "read_order",
+    "who.po_confirmation": "read_po",
+    "who.invoice": "read_invoice",
+    "read_order.ok": "match",
+    "read_order.failed": "handoff",
+    "read_po.ok": "check",
+    "read_po.failed": "handoff",
+    "read_invoice.ok": "check",
+    "read_invoice.failed": "handoff",
+    "match.clear": "check",
+    "match.ambiguous": "tiebreak",
+    "tiebreak.done": "check",
+    "tiebreak.failed": "handoff",
+    "check.yes": "publish",
+    "check.no": "desk",
+    "desk.approved": "publish",
+    "desk.rejected": "end",
+    "publish.published": "end",
+    "publish.failed": "handoff",
+    "skip.done": "end"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "bundles": {
+    "b1": {
+      "model": "standin",
+      "prompts": { "kind": "v1", "read_order": "v1", "read_po": "v1", "read_invoice": "v1", "tiebreak": "v1" },
+      "readers": { "tries": 3, "feedback": "schema" }
+    },
+    "b2": {
+      "model": "standin",
+      "prompts": { "kind": "v1", "read_order": "v2", "read_po": "v2", "read_invoice": "v2", "tiebreak": "v1" },
+      "readers": { "tries": 3, "feedback": "all" }
+    },
+    "b3": {
+      "model": "standin",
+      "prompts": { "kind": "v1", "read_order": "v3", "read_po": "v2", "read_invoice": "v2", "tiebreak": "v1" },
+      "readers": { "tries": 3, "feedback": "all" }
+    }
+  },
+  "labels": { "live": "b2", "canary": null, "splitPercent": 20 }
+}

@@ -1,0 +1,8 @@
+{
+  "messageId": "msg-0015@toolworld-weekly.example",
+  "mailbox": "sales@nordline.example",
+  "from": "Toolworld Weekly <news@toolworld-weekly.example>",
+  "subject": "This week in tools: ten hammers compared",
+  "body": "Which hammer wins? We tested ten. Read on.\nTo stop getting this mail, unsubscribe here.",
+  "attachments": []
+}

@@ -1,0 +1,14 @@
+{
+  "messageId": "msg-0008@harborline-trading.example",
+  "mailbox": "sales@nordline.example",
+  "from": "Procurement <buyer@harborline-trading.example>",
+  "subject": "Order HT-55",
+  "body": "Hello,\nWe would like to place an order, attached.\nPO: HT-55\nDelivery date: 2026-03-10\nRegards,\nHarborline Trading",
+  "attachments": [
+    {
+      "name": "order-HT-55.txt",
+      "type": "text/plain",
+      "text": "ORDER\nPO: HT-55\nDelivery date: 2026-03-10\ncode | description | qty | unit_price | line_total\nNW-CAB-3C25 | Cable 3-core 2.5 mm2 per metre | 100 | 2.60 | 260.00\nNW-FIX-SCR45 | Wood screw 4.5 mm box of 200 | 20 | 8.75 | 175.00\nTotal: 435.00"
+    }
+  ]
+}

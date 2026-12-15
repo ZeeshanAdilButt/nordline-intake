@@ -1,0 +1,9 @@
+{
+  "messageId": "msg-0014@brannan-electrical.example",
+  "mailbox": "sales@nordline.example",
+  "from": "Mia Aldridge <mia@brannan-electrical.example>",
+  "subject": "Automatic reply: Order BE-2231",
+  "headers": { "Auto-Submitted": "auto-replied" },
+  "body": "I am out of the office until Monday. I will reply when I am back.",
+  "attachments": []
+}
