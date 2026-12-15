@@ -5,6 +5,7 @@
 //   publishNaive      no key, to show two deals for one order
 //   publishByReference the fallback when keys are off: look first, then create
 import { createHash } from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
 import { ErpTimeout } from '../erp.js';
 
 // The key is a hash of an unambiguous encoding: the message id is kept exactly as given
@@ -52,26 +53,47 @@ export async function publishOnce(erp, key, record, maxTries, sleep, pauseMs = 2
   return { status: 'needs_reconciliation', tries: maxTries };
 }
 
-// No key. If the answer is lost, the retry writes a second record.
+// No key. If the answer is lost, the retry writes a second record. An ERP error is never
+// reported as a success: after the last try the write is uncertain, so a person reconciles it.
 export async function publishNaive(erp, record, maxTries, sleep, pauseMs = 2000) {
   for (let tries = 1; tries <= maxTries; tries++) {
     try {
       const answer = await erp.create(record.recordType, record, null);
       if (!answer.error) return { status: 'published', recordId: answer.recordId, alreadyExisted: false, tries };
+      await sleep(answer.retryAfterSeconds ? answer.retryAfterSeconds * 1000 : pauseMs);
     } catch (error) {
       if (!(error instanceof ErpTimeout)) throw error;
+      await sleep(pauseMs);
     }
-    await sleep(pauseMs);
   }
   return { status: 'needs_reconciliation', tries: maxTries };
 }
 
-// Keys off: look for the customer's reference first. Two tries at once can both miss.
+// Keys off: look for the same customer's reference and record type first, and check that
+// the record found has the same payload. Two tries at once can both miss. A timeout or an
+// ERP error leaves the write uncertain, so it goes to reconciliation.
 export async function publishByReference(erp, record) {
-  const found = record.customerPo ? await erp.findByReference(record.customerPo) : null;
-  if (found) return { status: 'published', recordId: found.recordId, alreadyExisted: true, tries: 1 };
-  const answer = await erp.create(record.recordType, record, null);
-  return { status: 'published', recordId: answer.recordId, alreadyExisted: false, tries: 1 };
+  const found = record.customerPo
+    ? await erp.findByReference({ recordType: record.recordType, customerId: record.customerId, customerPo: record.customerPo })
+    : null;
+  if (found) {
+    return samePayload(found, record)
+      ? { status: 'published', recordId: found.recordId, alreadyExisted: true, tries: 1 }
+      : { status: 'needs_reconciliation', reason: 'a record with this reference exists with a different payload', tries: 1 };
+  }
+  try {
+    const answer = await erp.create(record.recordType, record, null);
+    if (answer.error) return { status: 'needs_reconciliation', reason: answer.error, tries: 1 };
+    return { status: 'published', recordId: answer.recordId, alreadyExisted: false, tries: 1 };
+  } catch (error) {
+    if (!(error instanceof ErpTimeout)) throw error;
+    return { status: 'needs_reconciliation', reason: 'the ERP did not answer, the write may have happened', tries: 1 };
+  }
+}
+
+function samePayload(stored, record) {
+  const strip = ({ recordId, key, source, ...rest }) => rest;
+  return isDeepStrictEqual(strip(stored), strip(record));
 }
 
 export async function publish(ctx, run, name, box) {

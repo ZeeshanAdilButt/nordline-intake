@@ -72,10 +72,10 @@ export function createErp(data, { config, clock }) {
       }
     },
 
-    // The fallback when keys are off: look up by the customer's own reference.
-    async findByReference(customerPo) {
+    // The fallback when keys are off: look up by customer, record type and the customer's own reference.
+    async findByReference({ recordType, customerId, customerPo }) {
       await tick();
-      return data.records.find((r) => r.customerPo && r.customerPo === customerPo) || null;
+      return data.records.find((r) => r.recordType === recordType && r.customerId === customerId && r.customerPo === customerPo) || null;
     },
 
     // Builds a signed callback, the way the ERP would send it to our webhook.
