@@ -49,6 +49,7 @@
         "maxHandoffRate": 0.3,
         "maxCostRatio": 2.5
       },
+      "minLiveRuns": 30,
       "minCanaryRuns": 30,
       "rollBackIf": {
         "successRateDropOver": 0.05,

@@ -76,13 +76,16 @@ export function canaryDecision(metrics, labels, plan) {
   const live = metrics.byBundle[labels.live];
   const canary = labels.canary && metrics.byBundle[labels.canary];
   if (!canary || !live) return { decision: 'wait', reasons: ['there are no runs for both the live and the canary bundle yet'] };
-  const costRatio = live.costPerRun ? canary.costPerRun / live.costPerRun : 1;
+  // A zero live cost cannot give a ratio. A canary that costs anything then is a clear change.
+  const zeroBase = live.costPerRun === 0;
+  const costRatio = zeroBase ? (canary.costPerRun > 0 ? Infinity : 1) : canary.costPerRun / live.costPerRun;
   const drop = live.successRate - canary.successRate;
-  const facts = `canary success ${pct(canary.successRate)} vs live ${pct(live.successRate)}, cost ratio ${costRatio.toFixed(2)}, canary handoffs ${pct(canary.handoffRate)}`;
+  const facts = `canary success ${pct(canary.successRate)} vs live ${pct(live.successRate)}, cost ratio ${Number.isFinite(costRatio) ? costRatio.toFixed(2) : 'unknown'}, canary handoffs ${pct(canary.handoffRate)}`;
   const stops = [];
   if (canary.handoffRate > plan.safety.maxHandoffRate) stops.push(`canary handoff rate ${pct(canary.handoffRate)} is over ${pct(plan.safety.maxHandoffRate)}`);
-  if (costRatio > plan.safety.maxCostRatio) stops.push(`cost ratio ${costRatio.toFixed(2)} is over ${plan.safety.maxCostRatio}`);
+  if (costRatio > plan.safety.maxCostRatio) stops.push(zeroBase ? 'the live cost is zero but the canary costs money, so no ratio can be judged' : `cost ratio ${costRatio.toFixed(2)} is over ${plan.safety.maxCostRatio}`);
   if (stops.length) return { decision: 'stop', reasons: [...stops, facts] };
+  if (live.runs < plan.minLiveRuns) return { decision: 'wait', reasons: [`only ${live.runs} live runs to compare with, the plan needs ${plan.minLiveRuns}`, facts] };
   if (canary.runs < plan.minCanaryRuns) return { decision: 'wait', reasons: [`only ${canary.runs} canary runs, the plan needs ${plan.minCanaryRuns}`, facts] };
   const reasons = [];
   if (drop > plan.rollBackIf.successRateDropOver) reasons.push(`success rate fell by ${pct(drop)}, more than ${pct(plan.rollBackIf.successRateDropOver)}`);

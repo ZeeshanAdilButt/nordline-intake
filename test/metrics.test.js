@@ -54,3 +54,19 @@ test('a clearly worse canary is rolled back and a matching canary is promoted', 
   assert.equal(canaryDecision(computeMetrics([...live, ...worse]), labels, plan).decision, 'roll back');
   assert.equal(canaryDecision(computeMetrics([...live, ...same]), labels, plan).decision, 'promote');
 });
+
+test('a canary is not promoted when there are too few live runs to compare with', () => {
+  const live = [end('a', 'b2', 'published'), end('b', 'b2', 'published')];
+  const same = ['1', '2', '3', '4'].map((id) => end(id, 'b3', 'published'));
+  const result = canaryDecision(computeMetrics([...live, ...same]), labels, { ...plan, minLiveRuns: 4 });
+  assert.equal(result.decision, 'wait');
+  assert.match(result.reasons[0], /live runs/);
+});
+
+test('a live cost of zero with a positive canary cost is a stop, not a ratio of one', () => {
+  const free = (id, bundle) => end(id, bundle, 'published', { cost: bundle === 'b2' ? 0 : 0.05 });
+  const events = [...['a', 'b', 'c', 'd'].map((id) => free(id, 'b2')), ...['1', '2', '3', '4'].map((id) => free(id, 'b3'))];
+  const result = canaryDecision(computeMetrics(events), labels, { ...plan, minLiveRuns: 4 });
+  assert.equal(result.decision, 'stop');
+  assert.match(result.reasons.join(' '), /live cost is zero/);
+});
