@@ -58,7 +58,7 @@ node cli.js review approve <id> [--set field=value ...]
 node cli.js review reject <id>
 node cli.js golden <bundle>
 node cli.js gate <candidate> [--min 0.9]
-node cli.js label <label> <bundle> [--split 20]
+node cli.js label <label> <bundle|none> [--split 20]
 node cli.js simulate [--days 1] [--per-day 63] [--seed 7]
 node cli.js metrics
 node cli.js canary-decision

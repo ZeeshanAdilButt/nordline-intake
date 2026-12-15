@@ -21,7 +21,7 @@ const HELP = `nordline-intake: emails in, checked records out. Everything here u
   review reject <id>
   golden <bundle>
   gate <candidate> [--min 0.9]
-  label <label> <bundle> [--split 20]
+  label <label> <bundle|none> [--split 20]
   simulate [--days 1] [--per-day 63] [--seed 7]
   metrics
   canary-decision
@@ -94,8 +94,9 @@ async function gateCommand({ words, flags }) {
 function label({ words, flags }) {
   const ctx = createContext({ dataDir: DATA });
   const [name, bundle] = words;
-  if (!ctx.bundles.bundles[bundle]) throw new Error(`There is no bundle called "${bundle}".`);
-  const labels = { ...ctx.bundles.labels, [name]: bundle };
+  if (bundle !== 'none' && !ctx.bundles.bundles[bundle]) throw new Error(`There is no bundle called "${bundle}".`);
+  if (bundle === 'none' && name === 'live') throw new Error('The live label must point at a bundle.');
+  const labels = { ...ctx.bundles.labels, [name]: bundle === 'none' ? null : bundle };
   if (flags.split) labels.splitPercent = Number(flags.split);
   saveLabels(DATA, labels);
   console.log(`labels now: ${JSON.stringify(labels)}`);
