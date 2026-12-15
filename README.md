@@ -35,16 +35,16 @@ screen -> kind -> who -> read_order   -> match -> check -> publish
 
 | Box | Kind | What it does |
 |---|---|---|
-| `screen` | code | Drops automatic replies. Makes the key part from the message id. Flags text that tries to give orders to the model. Never obeys it. |
+| `screen` | code | Drops automatic replies. Keeps the message id exactly as given. Flags text that tries to give orders to the model. Never obeys it. |
 | `kind` | model | Order, inquiry, PO confirmation, invoice or irrelevant. An attachment wins over the body. |
-| `who` | code | Finds the sender in the ERP by email domain, then VAT number, then name. |
-| `read_order`, `read_po`, `read_invoice` | model | Read the document into a strict shape. Business checks run on the answer. A failed try is retried with specific feedback, up to the bundle's `tries`. |
+| `who` | code | Finds the sender in the ERP by the email domain of the From address. A VAT number or a name in the text is public, so it is only a candidate: the email goes to the desk with that reason. |
+| `read_order`, `read_po`, `read_invoice` | model | Read the document into a strict shape. Business checks run on the answer, including a check that each value equals the cell of the row it quotes. A failed try is retried with specific feedback, up to the bundle's `tries`. |
 | `match` | code | Matches each line to the catalogue: exact code, the customer's own code, then the description. Never invents a code. |
 | `tiebreak` | model | Sees only the ambiguous lines and their candidates. |
 | `check` | rules | Plain code over facts. All rules must be true to publish. |
 | `desk` | review | Waits for a person when a rule failed. |
 | `handoff` | review | Waits for a person when a reader gave up. |
-| `publish` | action | Writes one ERP record with the key `messageId:recordType`. |
+| `publish` | action | Writes one ERP record. The key is a hash of the pair `[messageId, recordType]`, so two different message ids can never share a key. |
 | `skip` | action | Records an email that needs no work, for billing. |
 
 `workflow.json` holds the boxes and the edges. `src/engine.js` walks it.
@@ -80,7 +80,7 @@ Every demo is deterministic: a fixed clock, fixed ids, seeded randomness and a s
 | `day-two` | A misread total, an unknown sender, and a duplicate message id. |
 | `eu-invoice` | A valid answer with the wrong total (1.23 instead of 1.234,56). Nothing crashes. |
 | `retry-with-feedback` | A retry fixed by specific feedback. A 120-row sheet that is never fixed and goes to a person. |
-| `injection` | An email that tells the model to approve it. The schema refuses one trick, the rules stop the other. |
+| `injection` | An email that tells the model to approve it. The schema refuses one trick, and the reader check catches the changed price. With the reader checks off, the rules stop it. |
 | `lost-answer` | The ERP writes the record, but the answer is lost. No key: two records. With a key: one. |
 | `prompt-versions` | Golden scores for three bundles, and the gate refusing b3. |
 | `canary-report` | A seeded simulation with 20 percent of mail on a candidate bundle, then the numbers and the decision. |
@@ -108,9 +108,16 @@ Prompts live in `prompts/<box>/vN.md`. A bundle in `bundles.json` freezes one ve
 
 ## The ERP and the publish client
 
-`src/erp.js` behaves like a real ERP in the ways that matter: idempotency keys (same body returns the first result, a different body is an error, a repeat while the first is running is `in_progress`), lost answers, 429 rate limits, and signed callbacks. Chaos is set in `config.json` or with `--lost-answer`, and it depends on a hash of the message id, never on luck.
+`src/erp.js` behaves like a real ERP in the ways that matter: idempotency keys (same body returns the first result, a different body is an error, a repeat while the first is running is `in_progress`), lost answers, 429 rate limits, and signed callbacks (the signature covers the timestamp, the event id and the body, and the timestamp must be a whole number). Chaos is set in `config.json` or with `--lost-answer`, and it depends on a hash of the message id, never on luck.
 
 `publishOnce` uses the same key on every try. `publishNaive` has no key and shows two deals for one order. A new email with a new message id for the same customer order is a different key, and it does create a second record. A key protects against retries, not against a customer who sends the order twice.
+
+## Money and the budget
+
+- Every cost the stand-in reports is a pretend cost.
+- A run has a budget and so does a day. The daily total is saved in `data/budget.json`, so the limit holds across separate commands.
+- A model call that times out is aborted, but it may still have been billed. Its cost is **unknown**. It is recorded as unknown and counted against the budget at its maximum (`budget.unknownCallCost` in `config.json`), so a run of timeouts cannot spend without limit.
+- The real adapter refuses to run unless you set `NORDLINE_PRICE_INPUT` and `NORDLINE_PRICE_OUTPUT` (your price per million tokens). Its cost is then an estimate from token counts, and the reports say so. It is not a bill.
 
 ## Layout
 
