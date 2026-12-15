@@ -45,3 +45,19 @@ test('a callback signed with another secret, or with missing headers, is refused
   assert.equal(verifyCallback(callback, { ...options, secret: 'wrong' }).reason, 'bad_signature');
   assert.equal(verifyCallback({ body: callback.body, headers: {} }, options).reason, 'missing_headers');
 });
+
+test('a replay with a different event id is refused because the id is signed', () => {
+  const { callback, options } = setup();
+  const replay = { ...callback, headers: { ...callback.headers, 'x-nordline-event-id': 'evt-9999' } };
+  assert.equal(verifyCallback(replay, options).reason, 'bad_signature');
+});
+
+test('a signed timestamp that is not a whole number is refused', async () => {
+  const { sign } = await import('../src/callbacks.js');
+  const { options } = setup();
+  const body = '{"a":1}';
+  for (const timestamp of ['abc', '1.5', '', 'NaN']) {
+    const headers = { 'x-nordline-timestamp': timestamp, 'x-nordline-event-id': 'e1', 'x-nordline-signature': sign(secret, timestamp, 'e1', body) };
+    assert.notEqual(verifyCallback({ body, headers }, options).ok, true, timestamp);
+  }
+});

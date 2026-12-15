@@ -83,7 +83,7 @@ export function createErp(data, { config, clock }) {
       const body = JSON.stringify(event);
       const timestamp = String(Math.floor(clock.nowMs() / 1000));
       const eventId = `evt-${String(++data.events).padStart(4, '0')}`;
-      const signature = sign(config.callbackSecret, timestamp, body);
+      const signature = sign(config.callbackSecret, timestamp, eventId, body);
       return { body, headers: { 'x-nordline-signature': signature, 'x-nordline-timestamp': timestamp, 'x-nordline-event-id': eventId } };
     },
   };
