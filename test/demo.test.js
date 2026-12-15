@@ -33,3 +33,9 @@ test('the monday demo accounts for all 63 emails', async () => {
   const { summary } = await simulate(createContext(), { days: 1, perDay: 63, seed: 7 });
   assert.equal(Object.values(summary.routes).reduce((a, b) => a + b, 0), 63);
 });
+
+test('a long outcome label keeps a space before its note', async () => {
+  const { formatTrace } = await import('../src/report.js');
+  const line = formatTrace({ versions: {}, trace: [{ box: 'kind', model: false, outcome: 'packing_list', note: 'The attachment starts with its kind.' }] })[0];
+  assert.match(line, /packing_list The attachment/);
+});
