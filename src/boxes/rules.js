@@ -7,7 +7,7 @@ const DAY_MS = 86400000;
 const daysFromToday = (clock, date) => (Date.parse(date) - Date.parse(clock.date())) / DAY_MS;
 const rule = (name, ok, detail = '') => ({ name, ok, detail });
 
-const senderKnown = (run) => rule('sender_known', run.facts.sender.found, 'The sender is not in the ERP.');
+const senderKnown = (run) => rule('sender_known', run.facts.sender.found, `The sender is not known: ${run.facts.sender.reasons[0]}.`);
 const noInjection = (run) => rule('no_injection', !run.facts.injection, 'The email contains instruction-like text.');
 
 function linesMatched(run) {

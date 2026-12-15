@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { looksLikeInjection } from '../src/boxes/screen.js';
+import { createContext } from '../src/context.js';
 import { processEmail } from '../src/engine.js';
 import { email, runFixture } from '../test-support/helpers.js';
 
@@ -25,11 +26,13 @@ test('a newsletter is routed to skip by the kind box', async () => {
   assert.equal(run.facts.skipReason, 'irrelevant');
 });
 
-test('the who box finds a sender by domain, then by VAT number, then by name', async () => {
-  const { ctx } = await runFixture('01-clean-order.json');
+test('a VAT number or a name in the email text is only a candidate: the order goes to the desk with the reason', async () => {
   const base = email('01-clean-order.json');
-  const byVat = await processEmail(ctx, { ...base, messageId: 'a@x', from: 'Someone <x@other.example>', body: 'Our VAT number is GB200000012' }, { bundle: 'b2' });
-  assert.deepEqual([byVat.facts.sender.partyId, byVat.facts.sender.score], ['C002', 0.9]);
-  const byName = await processEmail(ctx, { ...base, messageId: 'b@x', from: 'Someone <x@other.example>', body: 'Brannan Electrical Ltd again' }, { bundle: 'b2' });
-  assert.deepEqual([byName.facts.sender.partyId, byName.facts.sender.score], ['C002', 0.6]);
+  const ctx = createContext();
+  const spoof = await processEmail(ctx, { ...base, messageId: 's1@x', from: 'Someone <x@other.example>', body: `${base.body}\nOur VAT number is GB200000012` }, { bundle: 'b2' });
+  assert.equal(spoof.facts.sender.found, false);
+  assert.equal(spoof.facts.sender.candidate.partyId, 'C002');
+  assert.equal(spoof.route, 'desk');
+  assert.match(spoof.facts.rules.find((r) => r.name === 'sender_known').detail, /VAT number GB200000012.*Brannan Electrical Ltd/);
+  assert.equal(ctx.erp.records.length, 0);
 });
