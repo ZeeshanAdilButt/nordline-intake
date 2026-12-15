@@ -19,8 +19,8 @@ function showRun(out, run, ctx) {
 function showTries(out, run, box) {
   for (const t of run.tries[box] || []) {
     out.push(`  ${box} try ${t.attempt}: ${t.ok ? 'answer accepted' : 'rejected'}`);
-    t.problems.slice(0, 3).forEach((p) => out.push(`    problem: ${p}`));
-    if (t.problems.length > 3) out.push(`    ... and ${t.problems.length - 3} more problems`);
+    t.problems.slice(0, 6).forEach((p) => out.push(`    problem: ${p}`));
+    if (t.problems.length > 6) out.push(`    ... and ${t.problems.length - 6} more problems`);
   }
 }
 
