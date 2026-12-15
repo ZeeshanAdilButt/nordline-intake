@@ -1,6 +1,6 @@
 {
   "clock": { "start": "2026-03-02T09:00:00.000Z" },
-  "budget": { "perRun": 0.5, "perDay": 20 },
+  "budget": { "perRun": 1, "perDay": 40 },
   "review": {
     "invoiceLimit": 50000,
     "priceBand": 0.3,
