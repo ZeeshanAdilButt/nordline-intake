@@ -47,3 +47,11 @@ test('the gate lets b2 through against itself, and refuses a low score even with
   assert.equal(strict.allowed, false);
   assert.deepEqual(strict.broken, []);
 });
+
+test('scoring ignores the order of keys inside an object but keeps the order of lines', () => {
+  const ctx = { erp: { records: [{ lines: [{ code: 'A', quantity: 1 }, { code: 'B', quantity: 2 }] }] } };
+  const run = { route: 'published', facts: {} };
+  const same = [{ quantity: 1, code: 'A' }, { quantity: 2, code: 'B' }];
+  assert.equal(scoreRun(ctx, run, { route: 'published', record: { lines: same } }).lines, true);
+  assert.equal(scoreRun(ctx, run, { route: 'published', record: { lines: [...same].reverse() } }).lines, false);
+});

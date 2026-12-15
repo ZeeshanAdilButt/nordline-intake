@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createContext } from '../src/context.js';
-import { publishNaive, publishOnce } from '../src/boxes/publish.js';
+import { publishByReference, publishNaive, publishOnce } from '../src/boxes/publish.js';
 import { processEmail } from '../src/engine.js';
 import { email } from '../test-support/helpers.js';
 
@@ -74,4 +74,29 @@ test('the message id is kept as given on the run', async () => {
   const run = await processEmail(createContext(), mail, { bundle: 'b2' });
   assert.equal(run.messageId, '<Msg-1@X>');
   assert.equal(run.publishResult.key.length, 64);
+});
+
+test('the no-key publisher does not call a rate limit a success', async () => {
+  const ctx = newCtx({ rateLimitPerMinute: 1 });
+  await ctx.erp.create('order', record({ customerPo: 'other' }), 'zz:order');
+  const result = await publishNaive(ctx.erp, record(), 1, ctx.sleep);
+  assert.equal(result.status, 'needs_reconciliation');
+  assert.equal(result.recordId, undefined);
+});
+
+test('the reference fallback sends an uncertain write to reconciliation', async () => {
+  const ctx = newCtx({ lostAnswerPercent: 100 });
+  const result = await publishByReference(ctx.erp, record());
+  assert.equal(result.status, 'needs_reconciliation');
+});
+
+test('the reference fallback is scoped by customer and record type, and checks the payload', async () => {
+  const ctx = newCtx();
+  await publishByReference(ctx.erp, record({ customerId: 'C001', lines: [{ code: 'A', quantity: 1 }] }));
+  const otherCustomer = await publishByReference(ctx.erp, record({ customerId: 'C002', lines: [{ code: 'A', quantity: 1 }] }));
+  assert.equal(otherCustomer.alreadyExisted, false);
+  assert.equal(ctx.erp.records.length, 2);
+  const differentBody = await publishByReference(ctx.erp, record({ customerId: 'C001', lines: [{ code: 'A', quantity: 9 }] }));
+  assert.equal(differentBody.status, 'needs_reconciliation');
+  assert.equal(ctx.erp.records.length, 2);
 });

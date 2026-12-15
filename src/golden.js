@@ -4,11 +4,12 @@
 // gate() is the check that blocks a bundle that is not good enough or that breaks a case
 // the live bundle passes.
 import { join } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import { createContext } from './context.js';
 import { processEmail } from './engine.js';
 import { readJson } from './util.js';
 
-const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const same = isDeepStrictEqual;
 
 // Returns { fields: { name: true/false }, route } for one finished run.
 export function scoreRun(ctx, run, expect) {
