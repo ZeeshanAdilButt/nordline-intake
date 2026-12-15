@@ -11,6 +11,10 @@ export function boxSettings(run, box) {
 
 // Runs one model box through the harness and records the facts about it on the run.
 export async function modelBox(ctx, run, name, box, { input, extraChecks }) {
+  if (!run.versions[box.settings.prompt]) {
+    const problems = [`bundle ${run.bundle} has no prompt version for ${box.settings.prompt}.`];
+    return { ok: false, reason: 'no_prompt_version', attempts: 0, tries: [], problems };
+  }
   const result = await callModelBox(ctx, run, {
     name,
     settings: boxSettings(run, box),

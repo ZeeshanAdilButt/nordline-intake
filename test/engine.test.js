@@ -81,3 +81,11 @@ test('the run is logged with its bundle and the prompt version of every model bo
 test('an unknown bundle is an error', async () => {
   await assert.rejects(() => processEmail(createContext(), email('01-clean-order.json'), { bundle: 'b9' }), /no bundle called "b9"/);
 });
+
+test('a bundle with no prompt version for a box sends the email to a person with a clear reason', async () => {
+  const ctx = createContext();
+  ctx.bundles.bundles.b2 = { ...ctx.bundles.bundles.b2, prompts: { kind: 'v1' } };
+  const run = await processEmail(ctx, email('01-clean-order.json'), { bundle: 'b2' });
+  assert.equal(run.route, 'handoff');
+  assert.match(run.facts.handoff.problems[0], /bundle b2 has no prompt version for read_order/);
+});
