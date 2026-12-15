@@ -96,3 +96,20 @@ test('the pretend cost is the same every time', async () => {
   assert.equal(a.cost, b.cost);
   assert.ok(a.cost > 0);
 });
+
+const comma = (qty) => ({
+  ...email('01-clean-order.json'),
+  attachments: [{ name: 'o.txt', type: 'text/plain', text: `ORDER\nPO: X-1\ncode | description | qty | unit_price | line_total\nNW-CON-JB20 | Junction box 20 mm grey | ${qty} | 3,10 | 4.650,00\nTotal: 4.650,00` }],
+});
+
+test('in a comma-format document, 1.500 is fifteen hundred, not one point five', async () => {
+  const careful = await ask('read_order', comma('1.500'), 'v2');
+  assert.deepEqual([careful.output.lines[0].quantity, careful.output.lines[0].lineTotal], [1500, 4650]);
+  const careless = await ask('read_order', comma('1.500'), 'v1');
+  assert.equal(careless.output.lines[0].quantity, 1.5);
+});
+
+test('in a point-format document, 1.5 stays one point five', async () => {
+  const { output } = await ask('read_order', email('01-clean-order.json'), 'v2');
+  assert.equal(output.lines[0].unitPrice, 1.85);
+});

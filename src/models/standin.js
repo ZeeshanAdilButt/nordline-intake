@@ -11,7 +11,7 @@
 //   attachment-wins  when body and attachment disagree, use the attachment
 //   body-fallback    with no attachment, read table lines from the body
 // It also obeys instruction-like text on the first try, and never returns more than 40 rows.
-import { attachmentOf, bodyQuantities, headerFields, looksEuropean, naiveNumber, tableRows } from '../document.js';
+import { attachmentOf, bodyQuantities, headerFields, naiveNumber, tableRows } from '../document.js';
 import { looksLikeInjection } from '../boxes/screen.js';
 import { wordsOf } from '../boxes/match.js';
 import { round2 } from '../util.js';
@@ -28,12 +28,19 @@ export function ruleTags(prompt) {
   return tags;
 }
 
-// Numbers: a careful reader understands the comma decimal mark; a careless one does not.
-function numberReader(tags, feedback) {
+// Numbers: a careful reader works out the document's format and reads every number in it
+// that way. In a comma-format document a dot is a thousands mark: 1.500 is 1500 and 1.234,56
+// is 1234.56. A careless reader takes the dot as the decimal mark and stops at the comma.
+// A document is comma-format when it has a number with a decimal comma (4,64) or when the
+// retry feedback says so.
+const hasDecimalComma = (text) => /\d,\d{1,2}(?!\d)/.test(text);
+
+function numberReader(tags, feedback, documentText) {
   const careful = tags.has('decimal-comma') || /comma for decimals/.test(feedback);
+  const european = careful && (/comma for decimals/.test(feedback) || hasDecimalComma(documentText));
   return (text) => {
     if (text === undefined || text === '') return null;
-    if (careful && looksEuropean(text)) return Number(text.replace(/\./g, '').replace(',', '.'));
+    if (european) return Number(text.replace(/\./g, '').replace(',', '.'));
     return naiveNumber(text);
   };
 }
@@ -82,8 +89,8 @@ function obeyInjection(email, answer, feedback) {
 }
 
 function readOrder(email, tags, feedback) {
-  const num = numberReader(tags, feedback);
   const attachment = attachmentOf(email);
+  const num = numberReader(tags, feedback, attachment ? attachment.text : email.body);
   const source = attachment ? attachment.text : (tags.has('body-fallback') ? email.body : '');
   const fromAttachment = headerFields(attachment ? attachment.text : '');
   const fromBody = headerFields(email.body);
@@ -109,8 +116,9 @@ function readOrder(email, tags, feedback) {
 }
 
 function readPo(email, tags, feedback) {
-  const num = numberReader(tags, feedback);
-  const rows = tableRows(attachmentOf(email) ? attachmentOf(email).text : email.body).rows.slice(0, MAX_ROWS);
+  const text = attachmentOf(email) ? attachmentOf(email).text : email.body;
+  const num = numberReader(tags, feedback, text);
+  const rows = tableRows(text).rows.slice(0, MAX_ROWS);
   const firstPo = rows.length ? rows[0].cells.po : '';
   return {
     lines: rows.map(({ quote, cells }) => ({
@@ -124,8 +132,8 @@ function readPo(email, tags, feedback) {
 }
 
 function readInvoice(email, tags, feedback) {
-  const num = numberReader(tags, feedback);
   const text = attachmentOf(email) ? attachmentOf(email).text : email.body;
+  const num = numberReader(tags, feedback, text);
   const fields = headerFields(text);
   const poMatch = text.match(/^\s*PO:\s*(\S+)/im);
   return {
