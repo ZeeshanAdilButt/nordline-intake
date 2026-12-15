@@ -7,7 +7,7 @@ const failedRules = (run) => run.facts.rules.filter((r) => !r.ok).map((r) => r.n
 
 test('a clean order passes every rule', async () => {
   const { run } = await runFixture('01-clean-order.json');
-  assert.equal(run.facts.rules.length, 8);
+  assert.equal(run.facts.rules.length, 9);
   assert.deepEqual(failedRules(run), []);
 });
 
@@ -49,4 +49,22 @@ test('a supplier invoice above the limit always goes to a person', async () => {
 test('a date in the past fails the date rule', async () => {
   const { run } = await runFixture('01-clean-order.json', 'b2', {}, { clock: { start: '2026-04-01T09:00:00.000Z' } });
   assert.deepEqual(failedRules(run), ['dates_sensible']);
+});
+
+test('an invoice with no total cannot pass the amount limit', async () => {
+  const { ctx } = await runFixture('01-clean-order.json');
+  const mail = email('04-invoice-european.json');
+  mail.attachments[0].text = mail.attachments[0].text.replace(/\nTotal: .*/, '');
+  const run = await processEmail(ctx, { ...mail, messageId: 'no-total@x' }, { bundle: 'b2' });
+  assert.ok(failedRules(run).includes('amounts_present'));
+  assert.ok(failedRules(run).includes('invoice_limit'));
+  assert.equal(run.route, 'desk');
+});
+
+test('an order with no unit prices goes to the desk', async () => {
+  const { ctx } = await runFixture('01-clean-order.json');
+  const mail = email('01-clean-order.json');
+  mail.attachments[0].text = 'ORDER\nPO: BE-2231\nDelivery date: 2026-03-12\ncode | description | qty\nNW-FIX-M8 | Anchor bolt M8 box of 50 | 10';
+  const run = await processEmail(ctx, { ...mail, messageId: 'no-price@x' }, { bundle: 'b2' });
+  assert.deepEqual(failedRules(run), ['amounts_present']);
 });

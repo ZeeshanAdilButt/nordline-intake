@@ -36,6 +36,14 @@ function pricesInBand(ctx, run) {
   return rule('prices_in_band', !bad.length, `outside the ${band * 100} percent band: ${bad.join(', ')}`);
 }
 
+// Orders and invoices must carry their money fields. A missing price or total is not a pass.
+function amountsPresent(run) {
+  const { lines, total } = run.record;
+  const missing = lines.filter((l) => typeof l.unitPrice !== 'number' || typeof l.lineTotal !== 'number').length;
+  const noTotal = typeof total !== 'number';
+  return rule('amounts_present', !missing && !noTotal, `${missing} line(s) lack a price or line total${noTotal ? ', and there is no total' : ''}`);
+}
+
 function totalsAddUp(run) {
   const { lines, total } = run.record;
   const lineOff = lines.filter((l) => [l.quantity, l.unitPrice, l.lineTotal].every((v) => typeof v === 'number') && !sameCents(round2(l.quantity * l.unitPrice), l.lineTotal));
@@ -69,17 +77,17 @@ function datesSensible(ctx, run) {
 
 function invoiceLimit(ctx, run) {
   const limit = ctx.config.review.invoiceLimit;
-  return rule('invoice_limit', !(run.record.total > limit), `an invoice above ${limit} always goes to a person`);
+  return rule('invoice_limit', typeof run.record.total === 'number' && run.record.total <= limit, `an invoice above ${limit}, or with no total, always goes to a person`);
 }
 
-const orderRules = (ctx, run) => [senderKnown(run), noInjection(run), linesMatched(run), quantitiesPositive(run), pricesPositive(run), pricesInBand(ctx, run), totalsAddUp(run), datesSensible(ctx, run)];
+const orderRules = (ctx, run) => [senderKnown(run), noInjection(run), linesMatched(run), quantitiesPositive(run), amountsPresent(run), pricesPositive(run), pricesInBand(ctx, run), totalsAddUp(run), datesSensible(ctx, run)];
 
 // One list of rules per record type.
 export const rulesFor = {
   order: orderRules,
   inquiry: (ctx, run) => [senderKnown(run), noInjection(run), linesMatched(run), quantitiesPositive(run), datesSensible(ctx, run)],
   po_confirmation: (ctx, run) => [senderKnown(run), noInjection(run), quantitiesPositive(run), poCodesExist(ctx, run), poLinesOwnPo(run), datesSensible(ctx, run)],
-  invoice: (ctx, run) => [senderKnown(run), noInjection(run), quantitiesPositive(run), pricesPositive(run), totalsAddUp(run), poCodesExist(ctx, run), datesSensible(ctx, run), invoiceLimit(ctx, run)],
+  invoice: (ctx, run) => [senderKnown(run), noInjection(run), quantitiesPositive(run), amountsPresent(run), pricesPositive(run), totalsAddUp(run), poCodesExist(ctx, run), datesSensible(ctx, run), invoiceLimit(ctx, run)],
 };
 
 export async function check(ctx, run) {
