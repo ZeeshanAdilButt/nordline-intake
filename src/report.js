@@ -3,8 +3,9 @@
 // One line per box: name, how it ran (model or code), outcome, and the key facts.
 export function formatTrace(run) {
   return run.trace.map((step) => {
-    const version = run.versions[step.box];
-    const how = step.model ? `model, ${version}, ${step.attempts} ${step.attempts === 1 ? 'try' : 'tries'}` : 'code';
+    const version = run.versions[step.box] || 'no prompt version';
+    const tries = step.attempts || 0;
+    const how = step.model ? `model, ${version}, ${tries} ${tries === 1 ? 'try' : 'tries'}` : 'code';
     return `  ${step.box.padEnd(13)}${`${step.outcome} `.padEnd(11)}${step.note}  [${how}]`;
   });
 }
