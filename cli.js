@@ -50,7 +50,8 @@ async function run({ words, flags }) {
   let model;
   if (flags.real) {
     const { createAnthropic } = await import('./src/models/anthropic.js');
-    model = createAnthropic({ apiKey: process.env.ANTHROPIC_API_KEY, model: process.env.NORDLINE_MODEL });
+    const pricePerMillion = { input: Number(process.env.NORDLINE_PRICE_INPUT), output: Number(process.env.NORDLINE_PRICE_OUTPUT) };
+    model = createAnthropic({ apiKey: process.env.ANTHROPIC_API_KEY, model: process.env.NORDLINE_MODEL, pricePerMillion });
   }
   const ctx = createContext({ dataDir: DATA, config, model });
   const email = JSON.parse(readFileSync(resolve(words[0]), 'utf8'));

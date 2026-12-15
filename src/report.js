@@ -18,6 +18,6 @@ export function formatSummary(run, ctx) {
     `summary: route ${run.route}, ${records} ERP record${records === 1 ? '' : 's'} for this email`,
     `  model boxes: ${modelBoxes.join(', ') || 'none'}`,
     `  code boxes:  ${codeBoxes.join(', ')}`,
-    `  pretend cost: ${run.cost.toFixed(4)} (stand-in model, not real money)`,
+    `  ${ctx.model.name === 'standin' ? `pretend cost: ${run.cost.toFixed(4)} (stand-in model, not real money)` : `estimated cost: ${run.cost.toFixed(4)} (from token counts and your prices, not a bill)`}`,
   ];
 }
