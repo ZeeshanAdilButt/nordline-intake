@@ -211,7 +211,7 @@ In `workflow.json`, add the box next to the other readers:
 ```json
 "read_packing": {
   "kind": "reader", "impl": "readPacking",
-  "settings": { "tries": 3, "timeoutMs": 2000, "prompt": "read_packing", "feedback": "all" },
+  "settings": { "tries": 3, "timeoutMs": 60000, "prompt": "read_packing", "feedback": "all" },
   "input": "emailIn", "output": "packingRead"
 }
 ```

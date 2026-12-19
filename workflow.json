@@ -4,29 +4,29 @@
     "screen": { "kind": "code", "impl": "screen" },
     "kind": {
       "kind": "route", "impl": "kind",
-      "settings": { "tries": 2, "timeoutMs": 2000, "prompt": "kind" },
+      "settings": { "tries": 2, "timeoutMs": 60000, "prompt": "kind" },
       "input": "emailIn", "output": "kindOut"
     },
     "who": { "kind": "code", "impl": "who" },
     "read_order": {
       "kind": "reader", "impl": "readOrder",
-      "settings": { "tries": 3, "timeoutMs": 2000, "prompt": "read_order", "feedback": "all" },
+      "settings": { "tries": 3, "timeoutMs": 60000, "prompt": "read_order", "feedback": "all" },
       "input": "emailIn", "output": "orderRead"
     },
     "read_po": {
       "kind": "reader", "impl": "readPo",
-      "settings": { "tries": 3, "timeoutMs": 2000, "prompt": "read_po", "feedback": "all" },
+      "settings": { "tries": 3, "timeoutMs": 60000, "prompt": "read_po", "feedback": "all" },
       "input": "emailIn", "output": "poRead"
     },
     "read_invoice": {
       "kind": "reader", "impl": "readInvoice",
-      "settings": { "tries": 3, "timeoutMs": 2000, "prompt": "read_invoice", "feedback": "all" },
+      "settings": { "tries": 3, "timeoutMs": 60000, "prompt": "read_invoice", "feedback": "all" },
       "input": "emailIn", "output": "invoiceRead"
     },
     "match": { "kind": "code", "impl": "match" },
     "tiebreak": {
       "kind": "model", "impl": "tiebreak",
-      "settings": { "tries": 2, "timeoutMs": 2000, "prompt": "tiebreak" },
+      "settings": { "tries": 2, "timeoutMs": 60000, "prompt": "tiebreak" },
       "input": "tiebreakIn", "output": "tiebreakOut"
     },
     "check": { "kind": "rules", "impl": "check" },

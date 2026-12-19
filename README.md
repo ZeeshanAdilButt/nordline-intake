@@ -21,7 +21,7 @@ node cli.js demo clean-order
 - The ERP is a stand-in. It lives in a JSON file under `data/`.
 - **The model is a stand-in.** `src/models/standin.js` plays a model without keys. It is deterministic. It reacts to the prompts, but it reads only the rule tags in each prompt's `## Rules` section, for example `- [decimal-comma] ...`. A real model reads the whole prompt. The stand-in is a teaching tool, not a model, and its results say nothing about how a real model would score.
 - All costs are **pretend costs** from the length of the text. They are not money.
-- `src/models/anthropic.js` is an optional adapter for a real model. It is off unless you pass `--real` to the `run` command and set `ANTHROPIC_API_KEY` and `NORDLINE_MODEL`. It spends real money. The tests and the demos never load it.
+- `src/models/anthropic.js` is an optional adapter for a real model. It is off unless you pass `--real` to the `run` command and set `ANTHROPIC_API_KEY` and `NORDLINE_MODEL`. It spends real money. The tests and the demos never call it. A real model takes seconds to answer, so every model box waits up to 60 seconds (`timeoutMs` in `workflow.json`); the stand-in answers at once. A call that times out is charged as an unknown cost (`budget.unknownCallCost` in `config.json`), so a timeout that is too short makes a run look far more expensive than it is.
 
 ## The path of one email
 
