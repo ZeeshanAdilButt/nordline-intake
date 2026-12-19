@@ -27,7 +27,7 @@ export async function callModelBox(ctx, run, spec) {
   for (let attempt = 1; attempt <= settings.tries; attempt++) {
     let response;
     try {
-      response = await withTimeout((signal) => ctx.model.complete({ box: name, prompt, input, feedback, attempt, signal }), settings.timeoutMs);
+      response = await withTimeout((signal) => ctx.model.complete({ box: name, prompt, input, feedback, attempt, signal, schema: outputSchema }), settings.timeoutMs);
     } catch (error) {
       // A call that failed or timed out may still have been billed. We cannot know, so it is
       // recorded as unknown and counted at its maximum before we try again.
